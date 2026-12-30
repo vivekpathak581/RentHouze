@@ -15,3 +15,6 @@
 
 # Log files
 *.log
+
+# Local API test requests (may contain test credentials)
+/backend/renthouze-api/requests/

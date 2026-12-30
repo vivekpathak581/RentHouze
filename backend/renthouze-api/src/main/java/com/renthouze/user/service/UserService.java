@@ -79,8 +79,8 @@ public class UserService {
         // 7. Assign the permitted roles
         request.roles().forEach(user::addRole);
 
-        // 8. Save the user in PostgreSQL
-        User savedUser = userRepository.save(user);
+        // 8. Save the user in PostgreSQL and flush changes immediately
+        User savedUser = userRepository.saveAndFlush(user);
 
         // 9. Return a safe response DTO
         return new UserResponse(

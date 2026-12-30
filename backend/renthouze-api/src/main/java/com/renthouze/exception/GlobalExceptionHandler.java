@@ -3,6 +3,8 @@ package com.renthouze.exception;
 
 import com.renthouze.dto.ApiErrorResponse;
 
+import org.springframework.dao.DataIntegrityViolationException;
+
 import jakarta.servlet.http.HttpServletRequest;
 
 import org.slf4j.Logger;
@@ -95,7 +97,42 @@ public class GlobalExceptionHandler {
         );
     }
 
-    // 5. Unexpected errors
+    // 5. Database constraint violations
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ApiErrorResponse> handleDataIntegrityViolation(
+            DataIntegrityViolationException exception,
+            HttpServletRequest request
+    ) {
+
+        log.warn(
+                "Data integrity conflict while processing request: {}",
+                request.getRequestURI()
+        );
+
+        return buildResponse(
+                HttpStatus.CONFLICT,
+                "The request conflicts with existing data. The email or another unique value may already be in use.",
+                request.getRequestURI(),
+                Map.of()
+        );
+    }
+
+    // Invalid login credentials
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidCredentials(
+            InvalidCredentialsException exception,
+            HttpServletRequest request
+    ) {
+
+        return buildResponse(
+                HttpStatus.UNAUTHORIZED,
+                exception.getMessage(),
+                request.getRequestURI(),
+                Map.of()
+        );
+    }
+
+    // 6. Unexpected errors
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiErrorResponse> handleUnexpectedError(
             Exception exception,
